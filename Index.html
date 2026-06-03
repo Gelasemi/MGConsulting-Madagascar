@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MG Consulting Madagascar | Data Science, IA & Stratégie Financière</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1E2A3A;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary-dark: #0A1F3F;
+            --primary-navy: #0F2B4F;
+            --accent-gold: #D4AF37;
+            --accent-gold-light: #f5d97e;
+            --gray-bg: #F8FAFE;
+            --gray-light: #EFF2F9;
+            --text-dark: #1E2F3E;
+            --text-muted: #4A5B6E;
+            --white: #ffffff;
+            --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+            --border-radius: 1rem;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        h2:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 70px;
+            height: 3px;
+            background: var(--accent-gold);
+            border-radius: 3px;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .section-title h2:after {
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.8s ease;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* navbar */
+        .navbar {
+            background-color: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+        .logo span {
+            color: var(--accent-gold);
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            color: var(--primary-dark);
+            transition: 0.2s;
+        }
+        .nav-links a:hover { color: var(--accent-gold); }
+        .menu-toggle { display: none; font-size: 1.6rem; cursor: pointer; }
+        @media (max-width: 850px) {
+            .nav-links { display: none; width: 100%; flex-direction: column; gap: 1rem; padding: 1.5rem 0; }
+            .nav-links.active { display: flex; }
+            .menu-toggle { display: block; }
+        }
+
+        /* Hero avec image fiable */
+        .hero {
+            background: linear-gradient(135deg, rgba(10,31,63,0.92), rgba(15,43,79,0.88)), url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover no-repeat;
+            color: white;
+            padding: 6rem 0 7rem;
+            position: relative;
+        }
+        .hero-badge {
+            background: rgba(212, 175, 55, 0.2);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(4px);
+            border-left: 2px solid var(--accent-gold);
+        }
+        .hero h1 { font-size: 3.4rem; margin: 1rem 0; }
+        .highlight { color: var(--accent-gold); }
+        .btn {
+            display: inline-block;
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            font-weight: 700;
+            padding: 0.9rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: 0.3s;
+            border: none;
+        }
+        .btn-outline { background: transparent; border: 1.5px solid var(--accent-gold); color: var(--accent-gold); }
+        .btn-outline:hover { background: var(--accent-gold); color: var(--primary-dark); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 20px rgba(0,0,0,0.2); }
+
+        /* cards */
+        .services-grid, .training-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .service-card, .training-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .service-card:hover, .training-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); border-color: rgba(212,175,55,0.3); }
+        .service-icon { font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 1rem; }
+        .card-img-top {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 0.8rem;
+            margin-bottom: 1rem;
+            background: #f0f2f5;
+        }
+        .badge-duration {
+            background: var(--gray-light);
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0.8rem 0 0.5rem;
+        }
+        .executive-pack {
+            background: linear-gradient(120deg, #0E1E32, #0A1A2C);
+            color: white;
+            border-radius: 2rem;
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+        .graph-container {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-top: 2rem;
+        }
+        canvas { max-height: 280px; width: 100%; }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            text-align: center;
+            margin: 2rem 0 0;
+        }
+        .stat-block .number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            font-family: 'Playfair Display', serif;
+            color: var(--accent-gold);
+        }
+        .project-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 0.8rem;
+            margin-bottom: 1rem;
+            background: #eef2f7;
+        }
+        .projects-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.8rem;
+        }
+        .project-item {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            transition: 0.25s;
+            box-shadow: var(--shadow-sm);
+        }
+        footer {
+            background: var(--primary-dark);
+            color: #ccc;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.3rem; }
+            .container { padding: 0 1.2rem; }
+        }
+        .bg-gray { background-color: var(--gray-bg); }
+        .contact-flex { display: flex; flex-wrap: wrap; gap: 2rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <h1>MG <span>Consulting</span></h1>
+            <p>Madagascar • Data & IA • Stratégie Financière</p>
+        </div>
+        <div class="menu-toggle" id="mobile-menu"><i class="fas fa-bars"></i></div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#formations">Formations</a></li>
+            <li><a href="#projets">Projets & IA</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section id="accueil" class="hero">
+    <div class="container fade-up">
+        <div class="hero-badge"><i class="fas fa-chart-line"></i> Consultant international – Europe | USA | Moyen-Orient (GCC)</div>
+        <h1>Piloter la performance aujourd'hui,<br><span class="highlight">créer la valeur demain.</span></h1>
+        <p style="font-size: 1.2rem; max-width: 650px;">Cabinet Michelot Consulting & Data Analytics – plus de 15 ans d’expertise Data Science, IA, Contrôle de Gestion & transformation data-driven.</p>
+        <div style="margin-top: 2rem;">
+            <a href="#formations" class="btn"><i class="fas fa-graduation-cap"></i> Explorer les formations</a>
+            <a href="#contact" class="btn btn-outline" style="margin-left: 1rem;"><i class="fas fa-paper-plane"></i> Conseil stratégique</a>
+        </div>
+    </div>
+</section>
+
+<!-- Profil et compteurs animés -->
+<div class="container" style="margin-top: -2rem; position: relative; z-index: 5;">
+    <div style="background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: var(--shadow-md);">
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
+            <div><i class="fas fa-user-tie" style="color: var(--accent-gold);"></i> <strong>MANANTENASOA Gélase Michelot</strong><br>Senior Data Scientist & Consultant IA</div>
+            <div><i class="fas fa-globe"></i> 🌍 Télétravail & missions internationales</div>
+            <div><i class="fas fa-language"></i> Français, Anglais (C1), Malgache</div>
+        </div>
+        <div class="stats-row" id="counter-section">
+            <div class="stat-block"><div class="number" data-target="15">0</div><div>Années d'expérience</div></div>
+            <div class="stat-block"><div class="number" data-target="87">0</div><div>Projets data livrés</div></div>
+            <div class="stat-block"><div class="number" data-target="12">0</div><div>Pays clients</div></div>
+            <div class="stat-block"><div class="number" data-target="100">0</div><div>% Satisfaction client</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Services -->
+<section id="services">
+    <div class="container">
+        <div class="section-title fade-up"><h2>Nos expertises sur mesure</h2><p>De la donnée à la décision : conseil, IA, pilotage financier</p></div>
+        <div class="services-grid">
+            <div class="service-card fade-up"><div class="service-icon"><i class="fas fa-brain"></i></div><h3>Data Science & IA</h3><p>Machine Learning, Deep Learning, NLP, LLM, Agents IA, prévisions, détection d’anomalies.</p></div>
+            <div class="service-card fade-up"><div class="service-icon"><i class="fas fa-chart-pie"></i></div><h3>Financial Analytics & Contrôle</h3><p>Budgétisation CAPEX/OPEX, ROI/VAN/TRI, KPI stratégiques, tableaux de bord exécutifs.</p></div>
+            <div class="service-card fade-up"><div class="service-icon"><i class="fas fa-satellite-dish"></i></div><h3>Télédétection minière & IA</h3><p>Cartographie satellite, QGIS/ArcGIS, modèles prédictifs pour ressources (Or, Nickel, Terres rares).</p></div>
+            <div class="service-card fade-up"><div class="service-icon"><i class="fas fa-chalkboard-user"></i></div><h3>Formation & transfert</h3><p>Certifications : Power BI, Data Analyst, IA financière, Télédétection minière.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Formations avec images (Unsplash fiables) -->
+<section id="formations" class="bg-gray" style="padding: 4rem 0;">
+    <div class="container">
+        <div class="section-title fade-up"><h2>Formations pratiques & certifiantes</h2><p>100% pratiques, cas réels internationaux</p></div>
+        <div class="training-grid">
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&auto=format" alt="contrôle gestion"><span class="badge-duration">4 jours (32h)</span><h3>Contrôle de Gestion moderne</h3><p>Budget CAPEX/OPEX, analyse ROI, tableau de bord, analyse des écarts.</p></div>
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format" alt="reporting KPI"><span class="badge-duration">3 jours (24h)</span><h3>Reporting & KPI stratégiques</h3><p>Balanced Scorecard, KPI financiers, automatisation reportings.</p></div>
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format" alt="data analyst"><span class="badge-duration">10 jours (80h)</span><h3>Data Analyst professionnel</h3><p>Excel avancé, SQL, Python, Machine Learning, Data storytelling.</p></div>
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format" alt="power bi"><span class="badge-duration">4 jours (32h)</span><h3>Power BI pour décideurs</h3><p>DAX, KPI dynamiques, dashboard financier/industriel.</p></div>
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&auto=format" alt="ia financière"><span class="badge-duration">3 jours (24h)</span><h3>IA appliquée à l'analyse financière</h3><p>ChatGPT pour financiers, prévisions, détection anomalies.</p></div>
+            <div class="training-card fade-up"><img class="card-img-top" src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?w=600&auto=format" alt="télédétection minière"><span class="badge-duration">5 jours (40h)</span><h3>Télédétection minière & IA</h3><p>Landsat, Sentinel-2, QGIS, IA pour détection cibles minières.</p></div>
+        </div>
+        <div class="executive-pack fade-up">
+            <div style="background: var(--accent-gold); display: inline-block; padding: 0.2rem 1rem; border-radius: 40px; margin-bottom: 1rem;"><i class="fas fa-crown"></i> PACK EXECUTIVE ÉLITE</div>
+            <h3 style="font-size: 1.8rem;">La formation complète pour les leaders</h3>
+            <p>Contrôle de gestion + Reporting & KPI + Data Analytics + Power BI + IA appliquée – Certification reconnue, projet final. Présentiel ou ligne.</p>
+            <a href="#contact" class="btn" style="margin-top: 1rem;">Demander le programme</a>
+        </div>
+    </div>
+</section>
+
+<!-- Graphique attractif : ROI / performance -->
+<section style="padding: 3rem 0;">
+    <div class="container">
+        <div class="section-title fade-up"><h2>L'impact mesurable de l'IA & data</h2><p>Gains de performance et ROI constatés chez nos clients</p></div>
+        <div class="graph-container fade-up">
+            <canvas id="performanceChart" width="400" height="200"></canvas>
+            <p style="text-align: center; margin-top: 1rem;">📊 Amélioration moyenne des KPI après implémentation IA / Data Analytics (en %)</p>
+        </div>
+    </div>
+</section>
+
+<!-- Projets Data & IA avec images fiables -->
+<section id="projets" style="background: var(--gray-light); padding: 4rem 0;">
+    <div class="container">
+        <div class="section-title fade-up"><h2>Projets Data, IA & NLP (sélection)</h2><p>Résultats concrets à fort impact business</p></div>
+        <div class="projects-list">
+            <!-- Image satellite corrigée avec URL fiable -->
+            <div class="project-item fade-up"><img class="project-img" src="https://images.unsplash.com/photo-1537359401209-97fcdd1a4f6b?w=600&auto=format" alt="cartographie minière IA"><i class="fas fa-map-marked-alt" style="color: var(--accent-gold);"></i><h3>Cartographie minière par IA</h3><p>Analyse d'images satellitaires, détection de fraudes minières.</p></div>
+            <div class="project-item fade-up"><img class="project-img" src="https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=600&auto=format" alt="nappes phréatiques"><i class="fas fa-water"></i><h3>Modélisation nappes phréatiques</h3><p>Données géospatiales & prévision des ressources.</p></div>
+            <div class="project-item fade-up"><img class="project-img" src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?w=600&auto=format" alt="chatbot medical"><i class="fas fa-comment-dots"></i><h3>Chatbot médical intelligent (offline)</h3><p>Agent conversationnel médical, support client autonome.</p></div>
+            <div class="project-item fade-up"><img class="project-img" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format" alt="fraude financière"><i class="fas fa-chart-line"></i><h3>Prévisions financières & anomalies</h3><p>Détection de fraudes, scoring de crédit.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+    <div class="container">
+        <div class="section-title fade-up"><h2>Prenons contact</h2><p>Disponible pour missions de conseil senior en Europe, USA, Moyen-Orient</p></div>
+        <div class="contact-flex">
+            <div style="flex:1; background: var(--gray-bg); border-radius: 1.5rem; padding: 2rem;">
+                <h3><i class="fas fa-map-pin"></i> MG Consulting Madagascar</h3>
+                <div style="margin-top:1rem;">
+                    <div><i class="fas fa-phone-alt"></i> +261 38 58 586 96</div>
+                    <div><i class="fas fa-envelope"></i> gelasemi@gmail.com</div>
+                    <div><i class="fab fa-linkedin"></i> linkedin.com/in/michelot</div>
+                    <div><i class="fab fa-github"></i> github.com/Gelasemi</div>
+                </div>
+            </div>
+            <div style="flex:1; background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: var(--shadow-sm);">
+                <h3>Demande d'information</h3>
+                <form action="#">
+                    <input type="text" placeholder="Nom & prénom" style="width:100%; padding: 0.8rem; margin: 0.5rem 0; border-radius: 2rem; border:1px solid #ccc;">
+                    <input type="email" placeholder="Email" style="width:100%; padding: 0.8rem; margin: 0.5rem 0; border-radius: 2rem; border:1px solid #ccc;">
+                    <textarea placeholder="Votre besoin : formation, conseil IA, audit..." rows="3" style="width:100%; padding: 0.8rem; border-radius: 1rem; border:1px solid #ccc;"></textarea>
+                    <button class="btn" style="background: var(--primary-dark); color:white; margin-top:1rem;">Envoyer <i class="fas fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>© 2025 MG Consulting Madagascar – Cabinet Michelot Consulting & Data Analytics. Tous droits réservés.</p>
+        <p style="margin-top: 0.5rem; font-size:0.8rem;">Piloter la performance aujourd'hui, créer la valeur demain – formations en présentiel & en ligne.</p>
+    </div>
+</footer>
+
+<script>
+    // Mobile menu
+    const menuToggle = document.getElementById('mobile-menu');
+    const navLinks = document.getElementById('nav-links');
+    if(menuToggle) menuToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
+    document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', () => navLinks.classList.remove('active')));
+
+    // Fade-up on scroll
+    const faders = document.querySelectorAll('.fade-up');
+    const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -20px 0px" };
+    const appearOnScroll = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                appearOnScroll.unobserve(entry.target);
+            }
+        });
+    }, appearOptions);
+    faders.forEach(f => appearOnScroll.observe(f));
+
+    // Compteurs animés
+    const counters = document.querySelectorAll('.number');
+    const startCounting = (entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseInt(el.getAttribute('data-target'));
+                let count = 0;
+                const updateCounter = () => {
+                    const increment = target / 45;
+                    if (count < target) {
+                        count = Math.ceil(count + increment);
+                        if (count > target) count = target;
+                        el.innerText = count;
+                        setTimeout(updateCounter, 20);
+                    } else {
+                        el.innerText = target;
+                    }
+                };
+                updateCounter();
+                observer.unobserve(el);
+            }
+        });
+    };
+    const counterObserver = new IntersectionObserver(startCounting, { threshold: 0.5 });
+    counters.forEach(c => counterObserver.observe(c));
+
+    // Chart.js graph
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Précision modèles IA', 'Réduction coûts opérationnels', 'Gain productivité (analyses)', 'ROI formations data', 'Détection fraude'],
+            datasets: [{
+                label: 'Amélioration (%)',
+                data: [34, 28, 42, 56, 67],
+                backgroundColor: '#D4AF37',
+                borderRadius: 10,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { position: 'top', labels: { font: { family: 'Inter' } } } },
+            scales: { y: { beginAtZero: true, max: 80, grid: { color: '#e9ecef' }, title: { display: true, text: 'Pourcentage (%)' } } }
+        }
+    });
+</script>
+</body>
+</html>
